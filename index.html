@@ -811,12 +811,11 @@ if (newest && now - Date.parse(newest.dataset.release) < 7 * 864e5) {
 /* Coming soon: unreleased issues move here, soonest first, with no link until they unlock */
 upcoming.sort((a, b) => a[0] - b[0]);
 upcoming.forEach(([t, li], i) => {
-  const a = li.querySelector("a.read"), num = li.querySelector(".issue-num").textContent;
+  const a = li.querySelector("a.read");
   const day = new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" });
   const pill = document.createElement("p");
   pill.className = "unlock"; pill.dataset.t = t; pill.dataset.day = day;
   a.replaceWith(pill);
-  li.setAttribute("aria-label", "Issue " + num + ", coming " + day);
   if (i === 0) li.querySelector("h3").insertAdjacentHTML("beforeend", '<span class="next-tag">Next up</span>');
   upList.appendChild(li);
 });
@@ -827,10 +826,10 @@ function tickUnlocks() {
     if (left <= 0) { location.reload(); return; }
     const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
     const soon = d < 2 ? (d ? d + "d " : "") + h + "h " + m + "m" : "";
-    p.textContent = i === 0 && soon ? "🔓 Unlocks in " + soon : "🗓️ Unlocks " + p.dataset.day + ", 12:00";
+    p.textContent = i === 0 && soon ? "⏳ Unlocks in " + soon : "🗓️ Unlocks " + p.dataset.day + ", 12:00";
   });
 }
-if (upcoming.length) { document.getElementById("upnext").hidden = false; tickUnlocks(); setInterval(tickUnlocks, 30000); }
+if (upcoming.length) { document.getElementById("upnext").hidden = false; document.querySelector("p.soon")?.remove(); tickUnlocks(); setInterval(tickUnlocks, 30000); }
 
 /* Language: its own globe button and panel. Opens the page through Google Translate (live site only, where Google can reach it) */
 const lBtn = document.getElementById("lang-btn"), lPanel = document.getElementById("lang-panel");
