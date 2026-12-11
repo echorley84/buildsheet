@@ -437,6 +437,18 @@ h3, .steps h3, .tagline, .result-card .who { font-size: var(--fs-lg); }
 .issue a.read { justify-self: start; margin-top: .4rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 @media (max-width: 420px) { .issue { grid-template-columns: auto 1fr; column-gap: .8rem; padding: .9rem; } .issue-num { width: 3rem; height: 3rem; font-size: .95rem; } }
 .issue.new { border-color: var(--pink); }
+
+/* Coming soon: issues not released yet, locked until their release time */
+.upnext-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.upnext-list .issue { border-style: dashed; background: var(--code-bg); }
+.upnext-list .issue:first-child { border-style: solid; border-color: var(--pink); background: transparent; }
+.upnext-list .issue-num { position: relative; }
+.upnext-list .issue-num::after { content: "🔒"; position: absolute; right: -.55rem; bottom: -.55rem; font-size: 1.05rem; line-height: 1; background: var(--sheet); border: 2px solid var(--outline); border-radius: 999px; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; transform: rotate(3deg); }
+.unlock { justify-self: start; margin-top: .4rem; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 2px dashed var(--muted); color: var(--muted); font: 700 var(--fs-sm, .9375rem) var(--body); font-variant-numeric: tabular-nums; }
+.upnext-list .issue:first-child .unlock { border: 2px solid var(--pink); background: var(--pink); color: var(--label-ink); }
+.next-tag { display: inline-block; margin-left: .4rem; font: 800 .6875rem var(--body); letter-spacing: .06em; text-transform: uppercase; background: var(--pink); color: var(--label-ink); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
+html.simple .upnext-list .issue { background: none; }
+html.simple .upnext-list .issue-num::after { display: none; }
 .new-tag { display: inline-block; margin-left: .4rem; font: 800 .6875rem var(--body); letter-spacing: .06em; text-transform: uppercase; background: var(--pink); color: var(--label-ink); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
 .soon { text-align: center; color: var(--muted); font-weight: 600; margin: .4rem 0 0; }
 
@@ -677,6 +689,13 @@ html.simple .sub h2, html.simple .sub label, html.simple .sub-wa { color: var(--
     <p class="soon">More builds on the way.</p>
   </section>
 
+  <section id="upnext" aria-labelledby="upnext-h" hidden>
+    <p class="label pink">Coming soon</p>
+    <h2 id="upnext-h">Builds on <mark>the way</mark></h2>
+    <p>Here's what's next. Each one unlocks at 12:00 UK time on its release day.</p>
+    <ol class="upnext-list" id="upnext-list"></ol>
+  </section>
+
   <section class="sub" aria-labelledby="sub-h">
     <h2 id="sub-h">Get the next one in your inbox</h2>
     <p>Free, friendly and jargon-free. Unsubscribe whenever you like.</p>
@@ -779,15 +798,39 @@ if (resetBtn) resetBtn.addEventListener("click", () => {
 
 /* Issues appear on their release time; the newest released one is marked New for a week */
 const now = Date.now(); let newest = null;
+const upList = document.getElementById("upnext-list"), upcoming = [];
 document.querySelectorAll(".issue[data-release]").forEach((li) => {
   const t = Date.parse(li.dataset.release);
-  if (t > now) { li.remove(); return; }
+  if (t > now) { upcoming.push([t, li]); return; }
   if (!newest || t > Date.parse(newest.dataset.release)) newest = li;
 });
 if (newest && now - Date.parse(newest.dataset.release) < 7 * 864e5) {
   newest.classList.add("new");
   newest.querySelector("h3").insertAdjacentHTML("beforeend", '<span class="new-tag">New</span>');
 }
+/* Coming soon: unreleased issues move here, soonest first, with no link until they unlock */
+upcoming.sort((a, b) => a[0] - b[0]);
+upcoming.forEach(([t, li], i) => {
+  const a = li.querySelector("a.read"), num = li.querySelector(".issue-num").textContent;
+  const day = new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" });
+  const pill = document.createElement("p");
+  pill.className = "unlock"; pill.dataset.t = t; pill.dataset.day = day;
+  a.replaceWith(pill);
+  li.setAttribute("aria-label", "Issue " + num + ", coming " + day);
+  if (i === 0) li.querySelector("h3").insertAdjacentHTML("beforeend", '<span class="next-tag">Next up</span>');
+  upList.appendChild(li);
+});
+function tickUnlocks() {
+  const n = Date.now();
+  upList.querySelectorAll(".unlock").forEach((p, i) => {
+    const left = +p.dataset.t - n;
+    if (left <= 0) { location.reload(); return; }
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
+    const soon = d < 2 ? (d ? d + "d " : "") + h + "h " + m + "m" : "";
+    p.textContent = i === 0 && soon ? "🔓 Unlocks in " + soon : "🗓️ Unlocks " + p.dataset.day + ", 12:00";
+  });
+}
+if (upcoming.length) { document.getElementById("upnext").hidden = false; tickUnlocks(); setInterval(tickUnlocks, 30000); }
 
 /* Language: its own globe button and panel. Opens the page through Google Translate (live site only, where Google can reach it) */
 const lBtn = document.getElementById("lang-btn"), lPanel = document.getElementById("lang-panel");
