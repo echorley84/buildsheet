@@ -432,23 +432,30 @@ h3, .steps h3, .tagline, .result-card .who { font-size: var(--fs-lg); }
 .issue h3 { margin: 0; font-size: var(--fs-lg); line-height: 1.2; }
 .issue p { margin: 0; }
 .issue .when { font: 700 var(--fs-xs) var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.issue > :not(.issue-num) { grid-column: 2; min-width: 0; }
-.issue-num { grid-column: 1; grid-row: 1 / span 4; }
+.issue > :not(.issue-art) { grid-column: 2; min-width: 0; }
+/* Issue picture: the phone graphic from each issue, with the issue number stuck on its corner */
+.issue { grid-template-columns: 7.2rem 1fr; column-gap: 1.3rem; }
+.issue-art { grid-column: 1; grid-row: 1 / span 4; position: relative; align-self: start; padding: .55rem 0 0 .55rem; }
+.issue-art .pic { display: block; border-radius: 14px; overflow: hidden; transform: rotate(-2deg); box-shadow: 3px 4px 0 var(--outline); border: 2px solid var(--outline); background: var(--outline); }
+.issue-art img { display: block; width: 100%; height: auto; }
+.issue-art .issue-num { position: absolute; top: 0; left: 0; width: 2.7rem; height: 2.7rem; border-radius: 12px; font-size: .85rem; border: 2px solid var(--sheet); box-shadow: 2px 3px 0 var(--outline); z-index: 1; }
 .issue a.read { justify-self: start; margin-top: .4rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-@media (max-width: 420px) { .issue { grid-template-columns: auto 1fr; column-gap: .8rem; padding: .9rem; } .issue-num { width: 3rem; height: 3rem; font-size: .95rem; } }
+@media (max-width: 420px) { .issue { grid-template-columns: 5.4rem 1fr; column-gap: .8rem; padding: .9rem; } .issue-num { width: 3rem; height: 3rem; font-size: .95rem; } }
+@media (max-width: 420px) { .issue-art .issue-num { width: 2.3rem; height: 2.3rem; font-size: .75rem; border-radius: 10px; } .issue-art { padding: .45rem 0 0 .45rem; } }
 .issue.new { border-color: var(--pink); }
 
 /* Coming soon: issues not released yet, locked until their release time */
 .upnext-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .upnext-list .issue { border-style: dashed; background: var(--code-bg); }
 .upnext-list .issue:first-child { border-style: solid; border-color: var(--pink); background: transparent; }
-.upnext-list .issue-num { position: relative; }
-.upnext-list .issue-num::after { content: "🔒"; position: absolute; right: -.8rem; bottom: -.75rem; font-size: .8rem; line-height: 1; background: var(--sheet); border: 2px solid var(--outline); border-radius: 999px; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; transform: rotate(3deg); }
+.upnext-list .issue-art img { filter: blur(5px) saturate(.85); transform: scale(1.12); }
+.upnext-list .issue-art .pic { position: relative; }
+.upnext-list .issue-art .pic::after { content: "🔒"; position: absolute; inset: 0; margin: auto; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; font-size: 1.15rem; background: var(--sheet); border: 2px solid var(--outline); border-radius: 999px; box-shadow: 2px 3px 0 var(--outline); }
 .unlock { justify-self: start; margin-top: .4rem; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 2px dashed var(--muted); color: var(--muted); font: 700 var(--fs-sm, .9375rem) var(--body); font-variant-numeric: tabular-nums; }
 .upnext-list .issue:first-child .unlock { border: 2px solid var(--pink); background: var(--pink); color: var(--label-ink); }
 .next-tag { display: inline-block; margin-left: .4rem; font: 800 .6875rem var(--body); letter-spacing: .06em; text-transform: uppercase; background: var(--pink); color: var(--label-ink); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
 html.simple .upnext-list .issue { background: none; }
-html.simple .upnext-list .issue-num::after { display: none; }
+html.simple .issue-art .pic, html.simple .issue-art .issue-num { transform: none; box-shadow: none; }
 .new-tag { display: inline-block; margin-left: .4rem; font: 800 .6875rem var(--body); letter-spacing: .06em; text-transform: uppercase; background: var(--pink); color: var(--label-ink); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
 .soon { text-align: center; color: var(--muted); font-weight: 600; margin: .4rem 0 0; }
 
@@ -630,56 +637,56 @@ html.simple .sub h2, html.simple .sub label, html.simple .sub-wa { color: var(--
     <p>Every issue lives here with its live examples, so you can try the builds you missed. Newest first.</p>
     <ol class="issues" id="issues" reversed>
       <li class="issue" data-release="2026-12-29T12:00:00Z">
-        <span class="issue-num plum" aria-hidden="true">007</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/007.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num plum">007</span></span>
         <p class="when">Issue 007 &middot; 29 December 2026</p>
         <h3>Your family's year, Wrapped</h3>
         <p>Turn a few lines about your year into swipeable cards with top moments, the year in numbers and a quote award.</p>
         <a class="btn solid read" href="007/">Read Issue 007</a>
       </li>
       <li class="issue" data-release="2026-12-19T12:00:00Z">
-        <span class="issue-num snow" aria-hidden="true">006</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/006.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num snow">006</span></span>
         <p class="when">Issue 006 &middot; 19 December 2026</p>
         <h3>A Christmas morning treasure hunt</h3>
         <p>Rhyming clues that lead to the presents, shown one at a time so nobody can peek ahead.</p>
         <a class="btn solid read" href="006/">Read Issue 006</a>
       </li>
       <li class="issue" data-release="2026-12-12T12:00:00Z">
-        <span class="issue-num candy" aria-hidden="true">005</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/005.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num candy">005</span></span>
         <p class="when">Issue 005 &middot; 12 December 2026</p>
         <h3>Elf on the Shelf ideas, on tap</h3>
         <p>A page that serves up tonight's elf idea from things you've already got at home.</p>
         <a class="btn solid read" href="005/">Read Issue 005</a>
       </li>
       <li class="issue" data-release="2026-12-05T12:00:00Z">
-        <span class="issue-num ginger" aria-hidden="true">004</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/004.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num ginger">004</span></span>
         <p class="when">Issue 004 &middot; 5 December 2026</p>
         <h3>Plan Christmas dinner backwards</h3>
         <p>Say when you want to eat and get a timed checklist to tick off in the kitchen.</p>
         <a class="btn solid read" href="004/">Read Issue 004</a>
       </li>
       <li class="issue" data-release="2026-11-28T12:00:00Z">
-        <span class="issue-num green" aria-hidden="true">003</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/003.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num green">003</span></span>
         <p class="when">Issue 003 &middot; 28 November 2026</p>
         <h3>Build a family Christmas quiz</h3>
         <p>Turn your family's in-jokes into a quiz game with two teams, scores and a winner screen.</p>
         <a class="btn solid read" href="003/">Read Issue 003</a>
       </li>
       <li class="issue" data-release="2026-11-21T12:00:00Z">
-        <span class="issue-num navy" aria-hidden="true">002</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/002.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num navy">002</span></span>
         <p class="when">Issue 002 &middot; 21 November 2026</p>
         <h3>Build a Secret Santa picker</h3>
         <p>Type in everyone's names and the page draws them in secret, then pass the phone round for the big reveal.</p>
         <a class="btn solid read" href="002/">Read Issue 002</a>
       </li>
       <li class="issue" data-release="2026-11-14T12:00:00Z">
-        <span class="issue-num pink" aria-hidden="true">001</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/001.webp" alt="" width="360" height="457" loading="lazy" decoding="async"></span><span class="issue-num pink">001</span></span>
         <p class="when">Issue 001 &middot; 14 November 2026</p>
         <h3>Build a countdown to Christmas</h3>
         <p>Make a live countdown page for anything you're looking forward to, then share it with the family in one link.</p>
         <a class="btn solid read" href="001/">Read Issue 001</a>
       </li>
       <li class="issue" data-release="2026-11-10T21:00:00Z">
-        <span class="issue-num" aria-hidden="true">Hi!</span>
+        <span class="issue-art" aria-hidden="true"><span class="pic"><img src="assets/thumbs/welcome.webp" alt="" width="360" height="354" loading="lazy" decoding="async"></span><span class="issue-num">Hi!</span></span>
         <p class="when">The Welcome Issue &middot; 10 November 2026</p>
         <h3>Welcome to Tiny Bytes</h3>
         <p>What to expect, plus your first quick win: a tickable camping checklist from one prompt.</p>
